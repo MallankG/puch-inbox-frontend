@@ -1,66 +1,76 @@
-# Puch.ai - Gmail Inbox Management Assistant
+# Puch.AI Inbox Manager (Frontend)
 
-Puch.ai is an AI-powered email assistant designed to streamline Gmail inbox management for busy professionals and SMBs. It automates the identification and handling of email subscriptions, enables quick unsubscriptions, and supports advanced AI-driven email summaries and communication—all from a unified dashboard.
+A Gmail helper that finds your newsletter and promo subscriptions, lets you unsubscribe or archive them in a click, and gives you short AI summaries of your mail.
 
-## Detailed Features
+This repo is the React web app. It needs the Puch.AI backend (a separate Node.js and Express service) to work.
 
-### Subscription Management
-- Automatically scans your Gmail inbox to detect and categorize email subscriptions.
-- Categorizes subscriptions into groups such as Free, Paid, and Promo for better visibility.
-- Provides a centralized view of all subscriptions, making it easy to manage them in one place.
+## What it does
 
-### One-Click Unsubscribe
-- Allows users to unsubscribe from unwanted emails with a single click.
-- Displays real-time feedback on the success or failure of unsubscribe actions.
-- Handles edge cases where unsubscribe links are missing by leveraging AI to suggest alternative actions.
+- **Sign in** with Google (OAuth, so the app never sees your Google password) and verify your phone with a one-time code sent by SMS.
+- **Dashboard:** stats cards for your inbox and subscriptions, with a PDF report export.
+- **Subscriptions:** scan your inbox for subscription senders, then unsubscribe, archive, star or delete.
+- **Smart Inbox:** search and filter emails, and read AI summaries shown as Markdown.
+- **Automation:** simple rules, such as "if the subject contains X, move it to label Y". You can create, edit, pause and delete rules.
+- **Profile and settings:** phone number, preferences, and light or dark theme.
 
-### AI Summaries
-- Uses advanced AI models to generate concise summaries of your emails.
-- Helps users quickly identify urgent or important messages without reading through entire threads.
-- Provides fallback options in case of AI errors, ensuring a seamless user experience.
+## How it works
 
-### Scheduling & Reminders
-- Enables users to schedule email sends, such as "Send tomorrow at 8 AM."
-- Sends reminders for important emails via SMS or WhatsApp, ensuring you never miss a critical message.
-- Includes error handling for undelivered notifications, with retry options.
+The browser app talks to the backend over REST at `VITE_BACKEND_URL` (for example `/api/user/emails/subscriptions/scan`, `/api/user/unsubscribe`, `/api/ai/summary`). The backend does the Gmail work:
 
-### Dashboard
-- Features a clean and intuitive interface for managing subscriptions and inbox organization.
-- Provides real-time progress updates for actions like inbox scans and unsubscribe requests.
-- Includes bulk actions for multi-select unsubscribe or archive, with confirmation dialogs for safety.
+- It uses each email's `List-Unsubscribe` header as a quick first filter, then makes one batched Groq LLM call per scan to label the senders.
+- Scan results are cached in Redis for 3 days, so a repeat visit is fast.
+- Phone sign-in codes are sent with Twilio.
 
-### Sorting & Filtering
-- Offers advanced sorting and filtering options to help users focus on what matters most.
-- Allows users to tag emails for better organization, such as marking promotional emails or notification-only messages.
+## Tech stack
 
-### Accessibility & User Experience
-- Designed with accessibility in mind, featuring high contrast, keyboard navigation, and responsive layouts for both desktop and mobile.
-- Provides context-sensitive help and tooltips for new users.
-- Ensures real-time feedback on all actions, with non-blocking loaders for lengthy operations.
+- **Frontend (this repo):** React 18, TypeScript, Vite, React Router, TanStack Query, Tailwind CSS, shadcn/ui (Radix), jsPDF
+- **Backend (separate repo):** Node.js, Express, MongoDB, Redis, Google OAuth, Twilio, Groq
+- **Hosting:** Vercel (`vercel.json` sends every path to the single-page app)
 
-## Target Audience
+## Run it locally
 
-Puch.ai is tailored for:
+You need Node.js and a running Puch.AI backend.
 
-- **Startup Founders**: Reduce noise and distractions by managing newsletters and service subscriptions.
-- **Freelancers**: Control recurring costs and save time on repetitive client communication.
-- **SMB Operations Leads**: Ensure important opportunities are not lost by tagging promotional and notification-only emails.
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Create `.env.local` with the backend URL:
+   ```
+   VITE_BACKEND_URL=<your backend URL>
+   ```
+3. Start the dev server:
+   ```bash
+   npm run dev
+   ```
+   Vite prints the local address to open.
 
-## Tools and Technologies Used
+Other scripts: `npm run build`, `npm run build:dev`, `npm run preview`, `npm run lint`.
 
-- **Frontend**: Built with React and TypeScript, leveraging Vite for fast builds.
-- **Styling**: Tailwind CSS for responsive and modern UI design.
-- **Backend**: Node.js for server-side operations and API integrations.
-- **AI Integration**: OpenAI/Gemini for text classification and summarization.
-- **Authentication**: Google OAuth 2.0 for secure Gmail integration.
-- **Notifications**: Twilio API for SMS and WhatsApp reminders.
-- **Task Scheduling**: BullMQ for asynchronous processing of heavy operations.
-- **Error Handling**: Comprehensive logging and retry mechanisms for robust user experience.
+## Project structure
 
-## Privacy and Security
+```
+src/
+  main.tsx, App.tsx        Entry point and routes (/, /login, /dashboard, /subscriptions, /smart-inbox)
+  pages/                   Landing page and 404
+  components/              Landing sections, login, dashboard layout and each dashboard page
+  components/ui/           shadcn/ui parts plus app parts (email item, subscription item, stats card)
+  hooks/                   Settings, profile and toast hooks
+  lib/                     Emails context, AI summary API helper, utils
+```
 
-- All Gmail data is fetched via secure, encrypted channels.
-- Minimal metadata-only storage for user emails—no bodies or private content persisted beyond what’s essential.
-- GDPR and major privacy compliance baseline.
+## Why
 
+My inbox was full of newsletters and promos I never read, and unsubscribing one by one is slow. Gmail does not show all your subscriptions in one place. I wanted a tool that finds them all, lets me clean them up in bulk, and uses AI so I only read what matters.
 
+## What I learned
+
+- Signing in with Google OAuth and adding a second step with an SMS one-time code.
+- Cutting LLM cost and time by filtering with the `List-Unsubscribe` header first and sending one batched request per scan.
+- Caching slow scan results in Redis so the dashboard loads fast on repeat visits.
+- Sharing email data across pages with a React context, and lazy-loading routes to make the first load smaller.
+- Deploying a single-page app on Vercel with a rewrite so deep links like `/dashboard` work.
+
+## License
+
+MIT License with Claude Restriction. See [LICENSE](LICENSE).
