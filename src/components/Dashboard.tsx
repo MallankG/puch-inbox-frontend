@@ -4,12 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { 
   Mail, 
-  Users, 
   TrendingUp, 
   Shield, 
   BarChart3, 
   Calendar,
-  Bell,
   Zap
 } from "lucide-react";
 import { useEffect, useState } from "react";

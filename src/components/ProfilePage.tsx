@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, Edit2, Mail, Phone, MapPin, Calendar, Shield, Bell } from "lucide-react";
+import { Plus, Edit2, Calendar, Shield, Bell } from "lucide-react";
 import { useProfile } from "@/hooks/useProfile";
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";

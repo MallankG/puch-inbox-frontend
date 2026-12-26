@@ -1,11 +1,10 @@
 import { useState, useEffect, useRef } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { EmailItem } from "@/components/ui/email-item";
-import { ActionButton } from "@/components/ui/action-button";
-import { Search, Zap, Archive, RefreshCw, Settings } from "lucide-react";
+import { Search, RefreshCw } from "lucide-react";
 import { useEmails } from "../lib/EmailsContext";
 import { useToast } from "@/components/ui/use-toast";
 import {
