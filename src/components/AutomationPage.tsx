@@ -6,8 +6,6 @@ import { Switch } from "@/components/ui/switch";
 import { Play, Pause, Plus, Edit, Trash2, Activity, Clock, CheckCircle, AlertCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 
 const AutomationPage = () => {
