@@ -4,6 +4,10 @@ A Gmail helper that finds your newsletter and promo subscriptions, lets you unsu
 
 This repo is the React web app. It needs the Puch.AI backend (a separate Node.js and Express service) to work.
 
+**[Devpost](https://devpost.com/software/puch)**
+
+![The "How It Works" section: sign in with Gmail, let Puch scan your inbox, then manage and automate](docs/images/how-it-works.jpg)
+
 ## What it does
 
 - **Sign in** with Google (OAuth, so the app never sees your Google password) and verify your phone with a one-time code sent by SMS.
